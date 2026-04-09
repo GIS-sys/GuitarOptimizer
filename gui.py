@@ -108,40 +108,44 @@ class GuitarOptimizerGUI:
 
     def _play_audio(self):
         try:
-            # Build audio data
             sample_rate = config.SAMPLE_RATE
-            # Determine minitact duration in seconds (assume tact tempo 120 bpm = 0.5 sec per beat? We need a tempo).
-            # Since duration is in fractions of a tact, we need a reference. Let's set tact duration = 2 seconds (moderate).
-            tact_duration = 2.0  # seconds
-            # For each tact, we know the number of minitacts. We'll compute duration per minitact.
+            tact_duration = 2.0  # seconds per tact
+            
             audio_pieces = []
             for tact_idx, (seq, _) in enumerate(self.results):
-                # Get minitact count from tacts structure
                 num_minitacts = len(self.tacts[tact_idx])
                 minitact_duration = tact_duration / num_minitacts
                 samples_per_minitact = int(sample_rate * minitact_duration)
+                
                 for mt_idx, fingering in enumerate(seq):
-                    # Generate waveform for notes in this minitact
-                    # We need the actual notes that were required. Retrieve from tacts.
                     notes = self.tacts[tact_idx][mt_idx]
                     if not notes:
-                        # silence
                         wave = np.zeros(samples_per_minitact)
                     else:
-                        # Sum sine waves for each note
                         wave = np.zeros(samples_per_minitact)
                         t = np.linspace(0, minitact_duration, samples_per_minitact, endpoint=False)
                         for midi in notes:
                             freq = midi_to_freq(midi)
-                            # Simple pluck: sine wave with exponential decay
-                            env = np.exp(-config.DECAY * np.arange(samples_per_minitact))
+                            # Gentle attack and release envelope
+                            attack_samples = int(0.02 * sample_rate)  # 20ms attack
+                            release_samples = int(0.05 * sample_rate)  # 50ms release
+                            sustain_level = 0.7
+                            
+                            env = np.ones(samples_per_minitact) * sustain_level
+                            if attack_samples > 0 and attack_samples < samples_per_minitact:
+                                env[:attack_samples] = np.linspace(0, 1, attack_samples)
+                            if release_samples > 0 and release_samples < samples_per_minitact:
+                                env[-release_samples:] = np.linspace(sustain_level, 0, release_samples)
+                            
                             note_wave = config.AMPLITUDE * env * np.sin(2 * np.pi * freq * t)
                             wave += note_wave
+                        
                         # Normalize to avoid clipping
-                        max_val = np.max(np.abs(wave))
+                        max_val = np.max(np.abs(waved))
                         if max_val > 1.0:
                             wave = wave / max_val * 0.9
                     audio_pieces.append(wave)
+                    
             if audio_pieces:
                 full_audio = np.concatenate(audio_pieces)
                 sd.play(full_audio, sample_rate)
