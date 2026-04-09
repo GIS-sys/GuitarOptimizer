@@ -36,7 +36,7 @@ class GuitarOptimizerGUI:
         self.tabs_text.pack(fill=tk.BOTH, expand=True)
 
     def load_file(self):
-        filename = filedialog.askopenfilename(filetypes=[("Music files", "*.txt"), ("All files", "*.*")])
+        filename = filedialog.askopenfilename(initialdir="./songs", filetypes=[("Music files", "*.txt"), ("All files", "*.*")])
         if not filename:
             return
         try:
