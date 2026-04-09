@@ -43,7 +43,7 @@ python main.py
 - Each part consists of comma-separated `<note> <duration>` pairs.
 - Notes are written as English letter + optional `#` + octave (e.g., `F4`, `C#5`).
 - Durations are fractions of a tact, e.g., `1/4`, `1/2`.
-- Comments start with `#` or `//` and are ignored.
+- Comments start with `//` and are ignored.
 
 Example:
 

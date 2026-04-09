@@ -9,9 +9,9 @@ def parse_duration(dur_str: str) -> Fraction:
     return Fraction(num, den)
 
 def clean_line(line: str) -> str:
-    """Remove comments (starting with # or //) and strip."""
+    """Remove comments (starting with //) and strip."""
     # Remove everything after # or //
-    line = re.split(r'#|//', line)[0]
+    line = re.split(r'//', line)[0]
     return line.strip()
 
 def parse_tact_line(line: str) -> Tuple[List[List[Tuple[int, Fraction]]], Fraction]:
