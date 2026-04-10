@@ -43,7 +43,10 @@ def parse_tact_line(line: str) -> Tuple[List[List[Tuple[int, Fraction]]], Fracti
                 raise ValueError(f"Invalid note-duration pair: {pair}")
             note_str = ' '.join(tokens[:-1])
             dur_str = tokens[-1]
-            midi = note_to_midi(note_str)
+            if note_str == "-":
+                midi = None
+            else:
+                midi = note_to_midi(note_str)
             dur = parse_duration(dur_str)
             part_notes.append((midi, dur))
             all_durations.append(dur)
@@ -90,7 +93,8 @@ def expand_to_minitacts(parts_notes: List[List[Tuple[int, Fraction]]], step: Fra
             for start, end, midi in timeline:
                 # Check overlap (note sounds during this minitact if interval overlaps)
                 if start < t_end and end > t_start:
-                    notes.append(midi)
+                    if midi is not None:
+                        notes.append(midi)
                     break  # at most one note per part active at a time
         minitacts.append(notes)
     return minitacts
