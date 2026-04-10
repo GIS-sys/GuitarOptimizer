@@ -15,5 +15,4 @@ PENALTY_HIGH_FRET_QUADRATIC = 0.05  # per fret >= 7
 # Audio settings
 SAMPLE_RATE = 44100
 AMPLITUDE = 0.3
-DECAY = 0.005                   # exponential decay per sample
 
