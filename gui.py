@@ -116,12 +116,11 @@ class GuitarOptimizerGUI:
     def _play_audio(self):
         try:
             sample_rate = config.SAMPLE_RATE
-            tact_duration = 2.0  # seconds per tact
             
             audio_pieces = []
             for tact_idx, (seq, _) in enumerate(self.results):
                 num_minitacts = len(self.tacts[tact_idx])
-                minitact_duration = tact_duration / num_minitacts
+                minitact_duration = config.TACT_DURATION / num_minitacts
                 samples_per_minitact = int(sample_rate * minitact_duration)
                 
                 for mt_idx, fingering in enumerate(seq):

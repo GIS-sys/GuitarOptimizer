@@ -1,6 +1,7 @@
 # Guitar configuration
 TUNING = ['E5', 'B4', 'G4', 'D4', 'A3', 'E3']  # 1st (highest) to 6th (lowest)
 FRETS = 15
+TACT_DURATION = 3.0
 
 # Penalty weights
 PENALTY_BARRE = 5                   # applied when barre first appears (not for sustained barre)
