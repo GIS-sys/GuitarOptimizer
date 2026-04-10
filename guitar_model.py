@@ -50,9 +50,6 @@ class Fingering:
 def intrinsic_penalty(fingering: Fingering) -> int:
     """Calculate penalty for a single fingering."""
     penalty = 0
-    # Barre penalty
-    if fingering.has_barre:
-        penalty += config.PENALTY_BARRE
 
     # Wide span
     pressed = fingering.pressed_frets
@@ -60,15 +57,15 @@ def intrinsic_penalty(fingering: Fingering) -> int:
         for j in range(i+1, len(pressed)):
             if abs(pressed[i] - pressed[j]) >= 4:
                 penalty += config.PENALTY_WIDE_SPAN
-                break  # penalty applied once per minitact? According to wording: "penalty of 10 is assigned if the minitact has two frets pressed with abs>=4"
+                break  # penalty applied once per minitact?
         else:
             continue
         break
 
-    # High frets (per fret >=7)
+    # High frets - changed to quadratic penalty
     for f in pressed:
-        if f >= 7:
-            penalty += config.PENALTY_HIGH_FRET
+        if f > 0:  # only penalize pressed frets, not open strings
+            penalty += int(config.PENALTY_HIGH_FRET_QUADRATIC * f * f + config.PENALTY_HIGH_FRET_LINEAR * f)
 
     # Many different frets
     if len(fingering.distinct_pressed) >= 4:
@@ -82,14 +79,22 @@ def intrinsic_penalty(fingering: Fingering) -> int:
 
 def transition_penalty(prev: Optional[Fingering], curr: Fingering) -> int:
     """Penalty for moving from prev fingering to curr."""
-    if prev is None:
-        return 0
     penalty = 0
+    if prev is None:
+        # First minitact: barre penalty applies here if present
+        if curr.has_barre:
+            penalty += config.PENALTY_BARRE
+        return penalty
     # Fret change (any difference in frets)
     if prev.frets != curr.frets:
         penalty += config.PENALTY_FRET_CHANGE
-    # Barre change
-    if prev.barre_fret != curr.barre_fret:
-        penalty += config.PENALTY_BARRE_CHANGE
+    # Barre change: penalize only if barre appears or changes
+    if curr.has_barre:
+        if not prev.has_barre:
+            # Barre newly appeared
+            penalty += config.PENALTY_BARRE
+        elif prev.barre_fret != curr.barre_fret:
+            # Barre changed position
+            penalty += config.PENALTY_BARRE_CHANGE
     return penalty
 
