@@ -19,6 +19,7 @@ class GuitarOptimizerGUI:
         self.guitar = Guitar()
         self.tacts = None
         self.results = None  # list of (sequence, penalty) per tact
+        self.stop_playback = True  # flag to interrupt audio
 
         # UI elements
         frame = tk.Frame(root, padx=10, pady=10)
@@ -29,6 +30,7 @@ class GuitarOptimizerGUI:
         tk.Button(btn_frame, text="Load File", command=self.load_file).pack(side=tk.LEFT, padx=5)
         tk.Button(btn_frame, text="Optimize", command=self.optimize).pack(side=tk.LEFT, padx=5)
         tk.Button(btn_frame, text="Play", command=self.play).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame, text="Stop", command=self.stop).pack(side=tk.LEFT, padx=5)
 
         self.status_label = tk.Label(frame, text="No file loaded", anchor='w')
         self.status_label.pack(fill=tk.X, pady=5)
@@ -113,7 +115,11 @@ class GuitarOptimizerGUI:
         # Generate audio in a separate thread to avoid freezing GUI
         threading.Thread(target=self._play_audio, daemon=True).start()
 
+    def stop(self):
+        self.stop_playback = True
+
     def _play_audio(self):
+        self.stop_playback = False
         try:
             sample_rate = config.SAMPLE_RATE
             
@@ -154,8 +160,11 @@ class GuitarOptimizerGUI:
                     
             if audio_pieces:
                 full_audio = np.concatenate(audio_pieces)
-                sd.play(full_audio, sample_rate)
-                sd.wait()
+                sd.play(full_audio, sample_rate, blocking=False)
+                while sd.get_stream().active and not self.stop_playback:
+                    sd.sleep(100)
+                if self.stop_playback:
+                    sd.stop()
         except Exception as e:
             messagebox.showerror("Playback Error", str(e))
 
