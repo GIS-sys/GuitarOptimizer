@@ -4,6 +4,7 @@ import threading
 import numpy as np
 import sounddevice as sd
 from fractions import Fraction
+import os
 
 from parser import parse_file
 from guitar_model import Guitar
@@ -34,6 +35,12 @@ class GuitarOptimizerGUI:
 
         self.tabs_text = scrolledtext.ScrolledText(frame, width=80, height=20, font=('Courier', 10))
         self.tabs_text.pack(fill=tk.BOTH, expand=True)
+
+        example_path = "./songs/example.txt"
+        if os.path.exists(example_path):
+            self.tacts = parse_file(example_path)
+            self.status_label.config(text=f"Loaded {len(self.tacts)} tacts from {example_path}")
+            self.root.after(100, self.optimize)  # slight delay to let GUI render
 
     def load_file(self):
         filename = filedialog.askopenfilename(initialdir="./songs", filetypes=[("Music files", "*.txt"), ("All files", "*.*")])
