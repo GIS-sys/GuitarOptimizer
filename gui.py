@@ -148,7 +148,7 @@ class GuitarOptimizerGUI:
                             wave += note_wave
                         
                         # Normalize to avoid clipping
-                        max_val = np.max(np.abs(waved))
+                        max_val = np.max(np.abs(wave))
                         if max_val > 1.0:
                             wave = wave / max_val * 0.9
                     audio_pieces.append(wave)
